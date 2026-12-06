@@ -1,0 +1,15 @@
+# Generated per-machine MCP config (created by scripts/setup.mjs)
+mcp_config.json
+
+# Tracked list of synced toolkit skills (created by scripts/sync-skills.mjs)
+.synced-skills.json
+
+# Synced MathWorks Agentic Toolkit skills (populated by scripts/setup.mjs)
+skills/*
+!skills/matlab-mcp-setup/
+
+# OS / editor / Node artifacts
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

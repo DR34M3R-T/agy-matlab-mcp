@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "agy-matlab": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/agy-matlab-mcp/scripts/launcher.mjs"
+      ]
+    }
+  }
+}

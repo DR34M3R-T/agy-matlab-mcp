@@ -1,0 +1,24 @@
+{
+  "matlabRoot": "",
+  "sessionMode": "new",
+  "displayMode": "desktop",
+  "initialWorkingFolder": "",
+  "enableSimulinkTools": true,
+  "initializeOnStartup": false,
+  "logLevel": "info",
+  "telemetry": false,
+  "allowMirrorDownload": false,
+  "mirrors": [
+    "https://gh-proxy.com/{url}",
+    "https://gh.llkk.cc/{url}",
+    "https://ghproxy.net/{url}"
+  ],
+  "skillGroups": [
+    "matlab-core",
+    "matlab-programming",
+    "matlab-software-development",
+    "matlab-data-import-and-analysis",
+    "model-based-design-core",
+    "simulink-simulation"
+  ]
+}

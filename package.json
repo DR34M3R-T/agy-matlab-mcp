@@ -1,0 +1,31 @@
+{
+  "name": "agy-matlab-mcp",
+  "version": "0.1.0",
+  "description": "Antigravity plugin bridging MATLAB and Simulink via the official MathWorks MATLAB MCP Server and MathWorks Agentic Toolkits.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "DR34M3R-T",
+  "homepage": "https://github.com/DR34M3R-T/agy-matlab-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DR34M3R-T/agy-matlab-mcp.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "selftest": "node scripts/selftest.mjs",
+    "sync-skills": "node scripts/sync-skills.mjs",
+    "install-plugin": "node scripts/install-plugin.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "antigravity",
+    "agy-plugin",
+    "matlab",
+    "simulink",
+    "mcp",
+    "mathworks"
+  ]
+}
