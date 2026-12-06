@@ -197,10 +197,16 @@ function render() {
     )
     .join('')
 
+  const logoHtml =
+    typeof __MATLAB_LOGO_URI__ === 'string' && __MATLAB_LOGO_URI__ !== ''
+      ? `<img class="header-logo" src="${__MATLAB_LOGO_URI__}" alt="MATLAB" width="22" height="22" />`
+      : ''
+
   root.innerHTML = `
   <div class="container">
     <div class="header">
       <div class="title-row">
+        ${logoHtml}
         <h1 class="title">MATLAB &amp; Simulink MCP 设置</h1>
         ${readyBadge}
       </div>

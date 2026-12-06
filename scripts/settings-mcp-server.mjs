@@ -29,8 +29,30 @@ import { syncSkills } from './sync-skills.mjs'
 const run = promisify(execFile)
 
 export const APP_URI = 'ui://agy-matlab-mcp/settings.html'
-export const SERVER_INFO = { name: 'agy-matlab-ui', version: '0.2.0' }
 export const PROTOCOL_VERSION = '2025-03-26'
+
+let cachedIcons
+function getIcons() {
+  if (cachedIcons !== undefined) return cachedIcons
+  const logoPath = join(pluginRootDir(), 'assets', 'logo.png')
+  if (!existsSync(logoPath)) {
+    cachedIcons = []
+    return cachedIcons
+  }
+  try {
+    const b64 = readFileSync(logoPath).toString('base64')
+    cachedIcons = [{ src: `data:image/png;base64,${b64}`, mimeType: 'image/png', sizes: ['256x256'] }]
+  } catch {
+    cachedIcons = []
+  }
+  return cachedIcons
+}
+
+export const SERVER_INFO = {
+  name: 'agy-matlab-ui',
+  version: '0.2.0',
+  ...(getIcons().length > 0 ? { icons: getIcons() } : {}),
+}
 
 const VALID_LOG_LEVELS = new Set(['debug', 'info', 'warn', 'error'])
 
@@ -204,6 +226,7 @@ export const TOOLS = [
         ],
       },
     },
+    ...(getIcons().length > 0 ? { icons: getIcons() } : {}),
   },
   {
     name: 'app_get_status',
@@ -453,6 +476,7 @@ export async function handleRpcRequest(msg) {
           uri: APP_URI,
           name: 'MATLAB MCP Settings UI',
           mimeType: 'text/html;profile=mcp-app',
+          ...(getIcons().length > 0 ? { icons: getIcons() } : {}),
           _meta: { ui: { prefersBorder: false } },
         },
       ],

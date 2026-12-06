@@ -2,6 +2,7 @@
   "name": "agy-matlab-mcp",
   "displayName": "MATLAB & Simulink MCP",
   "version": "0.2.0",
+  "logo": "assets/logo.png",
   "description": "Antigravity plugin bridging MATLAB and Simulink via the official MathWorks MATLAB MCP Server and MathWorks Agentic Toolkits.",
   "author": "DR34M3R-T",
   "homepage": "https://github.com/DR34M3R-T/agy-matlab-mcp",

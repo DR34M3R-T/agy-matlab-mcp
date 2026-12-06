@@ -56,6 +56,9 @@ test('settings-mcp-server handles initialize, resources, tools, and config persi
   try {
     const init = await client.request('initialize', { protocolVersion: '2025-03-26' })
     assert.equal(init.result.serverInfo.name, 'agy-matlab-ui')
+    assert.ok(Array.isArray(init.result.serverInfo.icons))
+    assert.equal(init.result.serverInfo.icons[0].mimeType, 'image/png')
+    assert.ok(init.result.serverInfo.icons[0].src.startsWith('data:image/png;base64,'))
     assert.ok(init.result.capabilities.tools)
     assert.ok(init.result.capabilities.resources)
 
@@ -63,15 +66,18 @@ test('settings-mcp-server handles initialize, resources, tools, and config persi
     assert.equal(resList.result.resources.length, 1)
     assert.equal(resList.result.resources[0].uri, 'ui://agy-matlab-mcp/settings.html')
     assert.equal(resList.result.resources[0].mimeType, 'text/html;profile=mcp-app')
+    assert.ok(Array.isArray(resList.result.resources[0].icons))
 
     const resRead = await client.request('resources/read', { uri: 'ui://agy-matlab-mcp/settings.html' })
     assert.equal(resRead.result.contents[0].mimeType, 'text/html;profile=mcp-app')
     assert.ok(resRead.result.contents[0].text.includes('id="app"'))
+    assert.ok(resRead.result.contents[0].text.includes('data:image/png;base64,'))
     assert.ok(resRead.result.contents[0].text.length > 1000)
 
     const toolsList = await client.request('tools/list')
     const openTool = toolsList.result.tools.find((t) => t.name === 'open_matlab_settings')
     assert.ok(openTool)
+    assert.ok(Array.isArray(openTool.icons))
     assert.equal(openTool._meta.ui.resourceUri, 'ui://agy-matlab-mcp/settings.html')
     assert.equal(openTool._meta['com.google.antigravity/ui'].entrypoints.length, 2)
 
