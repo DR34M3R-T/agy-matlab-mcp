@@ -4,6 +4,7 @@
 # Synced MathWorks Agentic Toolkit skills (populated by scripts/setup.mjs)
 skills/*
 !skills/matlab-mcp-setup/
+!skills/matlab-mcp/
 
 # OS / editor / Node artifacts
 node_modules/

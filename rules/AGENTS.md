@@ -45,3 +45,4 @@
 8. **会话模式说明**：
    - 默认 `sessionMode` 为 `new`（MCP 服务器独立启动受控 MATLAB 会话，零手动干预）。
    - 若用户配置了 `auto` 或 `existing`，则可连接已运行并执行过 `shareMATLABSession` 的共享 MATLAB 桌面会话。
+   - 用户在对话中输入 `/matlab-mcp`（如 `/matlab-mcp new`、`/matlab-mcp auto`、`/matlab-mcp existing`、`/matlab-mcp open`、`/matlab-mcp ui`、`/matlab-mcp status`）时，加载 `matlab-mcp` 技能执行对应切换与启动操作。

@@ -28,7 +28,8 @@
 2. **Simulink 扩展工具（9 个）**：`model_overview`、`model_read`、`model_query_params`、`model_resolve_params`、`model_edit`、`model_read_diagnostics`、`model_check`、`model_scan`、`model_test`。
 3. **MathWorks 知识库与常驻规范**：
    - [rules/AGENTS.md](./rules/AGENTS.md)：自动约束 Agent 先探测工具箱、传 `project_path`、导出 PNG 复核图窗/Simulink 模型、优先使用 Simulink 专用工具及遵循 MathWorks 编码规范。
-   - [skills/matlab-mcp-setup/SKILL.md](./skills/matlab-mcp-setup/SKILL.md)：内置安装与排错技能。
+   - [skills/matlab-mcp-setup/SKILL.md](./skills/matlab-mcp-setup/SKILL.md)：内置安装与排错技能（`/matlab-mcp-setup`）。
+   - [skills/matlab-mcp/SKILL.md](./skills/matlab-mcp/SKILL.md)：对话内斜杠命令技能（`/matlab-mcp new|auto|existing|open|ui|status`）。
    - 可按需同步的 `matlab-*` / `simulink-*` / `model-based-design-core` 技能组。
 4. **交互式 UI 设置面板（`agy-matlab-ui`）**：在 AGY 侧边栏或左侧全局栏直接查看环境状态、调整配置、对 GitHub 镜像测速排序、勾选同步技能组、执行一键安装/修复以及检查更新插件。
 
@@ -101,6 +102,26 @@
 
 ---
 
+## 斜杠命令 / Slash Command (`/matlab-mcp`)
+
+在 Antigravity 对话中可直接输入 `/matlab-mcp` 快速切换会话模式、手动打开 MATLAB 或呼出设置面板：
+
+| 命令 | 作用 |
+| :--- | :--- |
+| `/matlab-mcp new` | 切换为独立受控 MATLAB 会话（`sessionMode = "new"`）并刷新 `agy-matlab` |
+| `/matlab-mcp auto` | 切换为优先复用共享会话（`sessionMode = "auto"`），自动以 `-r shareMATLABSession` 打开 MATLAB 桌面并刷新 MCP |
+| `/matlab-mcp existing` | 切换为严格连接已有共享会话（`sessionMode = "existing"`）并刷新 MCP |
+| `/matlab-mcp open` | 按当前配置模式打开 MATLAB 桌面窗口（`auto`/`existing` 自动附带 `-r shareMATLABSession`） |
+| `/matlab-mcp ui` | 直接打开 **「MATLAB MCP 设置」** 图形界面 |
+| `/matlab-mcp status` | 查看当前 `sessionMode`、MATLAB 路径、MCP 二进制与工具箱就绪状态 |
+
+> **`new` / `auto` / `existing` 区别**：
+> - `new`（默认）：总是新开一个隔离的 MATLAB 进程，零手动操作、最稳定，支持无界面模式（`nodesktop`）。
+> - `existing`：只连接你已打开并执行过 `shareMATLABSession` 的 MATLAB 窗口，绝不新建，适合复用现有工作区/Simulink 窗口。
+> - `auto`：优先连接已共享的 MATLAB 窗口；若当前没有共享窗口，再自动新建一个。
+
+---
+
 ## 插件更新方法 / Updating the Plugin
 
 ### 方法 A：在 UI 设置面板中一键更新（推荐）
@@ -158,7 +179,9 @@ agy-matlab-mcp/
 ├── config.example.json            # 用户配置模板（持久化于 ~/.agy-matlab-mcp/config.json）
 ├── docs/tools.md                  # MATLAB & Simulink 14 个 MCP 工具参考
 ├── rules/AGENTS.md                # 常驻 Agent 规范
-├── skills/matlab-mcp-setup/       # 内置安装与排错技能（其余同步技能在 .gitignore 中排除）
+├── skills/
+│   ├── matlab-mcp/                # 内置 /matlab-mcp 斜杠命令技能
+│   └── matlab-mcp-setup/          # 内置安装与排错技能（其余同步技能在 .gitignore 中排除）
 ├── ui/
 │   ├── settings.html              # 预构建的单文件 MCP App UI（提交到仓库，免编译使用）
 │   └── src/                       # UI 源码（app.mjs / styles.css）
