@@ -152,16 +152,24 @@ async function main() {
 
   const pluginRoot = pluginRootDir()
   const launcherPath = join(pluginRoot, 'scripts', 'launcher.mjs')
+  const uiServerPath = join(pluginRoot, 'scripts', 'settings-mcp-server.mjs')
   const mcpConfigPath = join(pluginRoot, 'mcp_config.json')
-  const mcpConfig = {
-    mcpServers: {
-      [MCP_SERVER_NAME]: {
-        command: 'node',
-        args: [launcherPath],
+  const existingMcpRaw = existsSync(mcpConfigPath) ? readFileSync(mcpConfigPath, 'utf8') : ''
+  if (!existingMcpRaw.includes('${PLUGIN_ROOT}')) {
+    const mcpConfig = {
+      mcpServers: {
+        [MCP_SERVER_NAME]: {
+          command: 'node',
+          args: [launcherPath],
+        },
+        'agy-matlab-ui': {
+          command: 'node',
+          args: [uiServerPath],
+        },
       },
-    },
+    }
+    await writeFile(mcpConfigPath, JSON.stringify(mcpConfig, null, 2) + '\n', 'utf8')
   }
-  await writeFile(mcpConfigPath, JSON.stringify(mcpConfig, null, 2) + '\n', 'utf8')
 
   console.log('\n=== Setup Complete ===')
   console.log(`MCP Server : ${result.binary.path} (v${result.binary.version ?? 'unknown'})`)

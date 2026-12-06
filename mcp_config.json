@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "agy-matlab": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/launcher.mjs"
+      ]
+    },
+    "agy-matlab-ui": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/settings-mcp-server.mjs"
+      ]
+    }
+  }
+}

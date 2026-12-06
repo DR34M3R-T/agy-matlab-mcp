@@ -1,21 +1,22 @@
 # agy-matlab-mcp
 
-面向 **Antigravity (AGY)** 的 MATLAB 与 Simulink 插件：通过 MathWorks 官方 [MATLAB MCP Server](https://github.com/matlab/matlab-mcp-server) 桥接本地 MATLAB/Simulink 环境，并同步注入 [MATLAB Agentic Toolkit](https://github.com/matlab/matlab-agentic-toolkit) 与 [Simulink Agentic Toolkit](https://github.com/matlab/simulink-agentic-toolkit) 专业知识库（Skills）。
+面向 **Antigravity (AGY)** 的 MATLAB 与 Simulink 插件：通过 MathWorks 官方 [MATLAB MCP Server](https://github.com/matlab/matlab-mcp-server) 桥接本地 MATLAB/Simulink 环境，注入 [MATLAB Agentic Toolkit](https://github.com/matlab/matlab-agentic-toolkit) 与 [Simulink Agentic Toolkit](https://github.com/matlab/simulink-agentic-toolkit) 专业知识库（Skills），并提供原生的 **Antigravity MCP App 图形化设置面板**。
 
-> **零外部依赖**：全部脚本基于纯 Node.js ESM（Node >= 20）编写，无需 `npm install` 或 `pnpm install`，克隆到任何设备即可直接配置运行。
+> **运行时零依赖**：已将前端 UI 预打包为单文件 [ui/settings.html](./ui/settings.html) 并提交到仓库，普通用户克隆后**无需运行 `npm install`**，仅需 Node.js >= 20 即可开箱即用。
 
 ---
 
 ## 灵感来源与致谢 / Inspiration & Credits
 
-本项目移植并改编自 [MCviseron/dsh-matlab-mcp](https://github.com/MCviseron/dsh-matlab-mcp)（DeepSeek Harness 端的 MATLAB/Simulink 桥接插件）。在保留其核心设计理念与工作流经验的基础上，针对 **Antigravity 插件体系** 做了彻底的原生化重构：
+本项目移植并改编自 [MCviseron/dsh-matlab-mcp](https://github.com/MCviseron/dsh-matlab-mcp)（DeepSeek Harness 端的 MATLAB/Simulink 桥接插件）。在保留其核心工程实践的基础上，针对 **Antigravity 插件体系** 做了原生重构：
 
 | 维度 | 原版 `dsh-matlab-mcp` (DSH) | 本项目 `agy-matlab-mcp` (AGY) |
 | :--- | :--- | :--- |
-| **插件形态** | Cordis/DSH 运行时插件 + React 设置卡片 | AGY 声明式插件包（`plugin.json` + `rules/` + `skills/` + `mcp_config.json`） |
-| **依赖体积** | 需要 TypeScript 构建及 `@deepseek-ai/*` 依赖 | **零第三方 npm 依赖**，纯 Node.js ESM 开箱即用 |
+| **插件形态** | Cordis/DSH 运行时插件 | AGY 声明式插件包（`plugin.json` + `rules/` + `skills/` + `mcp_config.json`） |
+| **图形设置界面** | React 设置卡片（依赖 DSH WebUI 插槽） | **AGY 原生 MCP App**（`agy-matlab-ui`，支持侧边栏与全局视图） |
+| **运行时依赖** | 需要 TypeScript 构建及 `@deepseek-ai/*` 依赖 | **运行时零第三方 npm 依赖**，纯 Node.js ESM 开箱即用 |
 | **技能注入** | 通过 DSH `SkillProvider` 运行时动态注册 | `sync-skills.mjs` 按组同步到 `skills/`，由 `.synced-skills.json` 精准追踪 |
-| **MCP 挂载** | 通过 `@deepseek-ai/dsh-mcp-client` 托管 | 生成 `mcp_config.json` 调用 `scripts/launcher.mjs` 启动官方二进制 |
+| **MCP 挂载** | 通过 `@deepseek-ai/dsh-mcp-client` 托管 | `mcp_config.json` 使用 `${PLUGIN_ROOT}` 自动拉起 `agy-matlab` 与 `agy-matlab-ui` |
 
 同时致谢 MathWorks 官方开源项目：[matlab/matlab-mcp-server](https://github.com/matlab/matlab-mcp-server)、[matlab/matlab-agentic-toolkit](https://github.com/matlab/matlab-agentic-toolkit) 与 [matlab/simulink-agentic-toolkit](https://github.com/matlab/simulink-agentic-toolkit)。
 
@@ -23,32 +24,13 @@
 
 ## 核心功能 / Features
 
-### 1. 官方 MATLAB MCP 工具（5 个）
-通过 MCP 服务器 `agy-matlab` 暴露给 Antigravity 会话：
-- `detect_matlab_toolboxes`：探测本机 MATLAB 版本及已安装的工具箱/产品。
-- `check_matlab_code`：对 `.m` 文件做静态代码分析（不执行脚本）。
-- `evaluate_matlab_code`：在指定 `project_path` 下执行 MATLAB 代码片段并返回输出。
-- `run_matlab_file`：运行 `.m` 脚本文件。
-- `run_matlab_test_file`：运行 `matlab.unittest` 单元测试文件。
-
-### 2. Simulink 扩展工具（9 个）
-由 `launcher.mjs` 自动挂载 `simulink-agentic-toolkit/tools/tools.json`，支持对 `.slx` / `.mdl` 与 Stateflow 模型进行结构化读写与验证：
-- `model_overview` / `model_read`：查看子系统层级、端口接口、块拓扑与数学表达式。
-- `model_query_params` / `model_resolve_params`：查询块/信号/配置参数并解析工作区变量引用。
-- `model_edit`：在指定作用域内添加/删除模块、连线、修改参数。
-- `model_check` / `model_read_diagnostics`：检查悬空端口/信号线与最近一次编译诊断信息。
-- `model_scan`：对 `.slx` 磁盘文件执行毫秒级正则搜索。
-- `model_test`：基于 Gherkin `.feature` 规格执行模型行为测试。
-
-### 3. MathWorks 知识库（Skills）与常驻规范（Rules）
-- **常驻规则（[rules/AGENTS.md](./rules/AGENTS.md)）**：自动约束 Agent 先探测工具箱、传 `project_path`、导出 PNG 复核图窗/Simulink 模型、优先使用 Simulink 专用工具及遵循 MathWorks 编码规范。
-- **内置设置技能（[skills/matlab-mcp-setup/SKILL.md](./skills/matlab-mcp-setup/SKILL.md)）**：教导 Agent 在环境缺失或异常时自主诊断与修复。
-- **可同步知识库（`skills/`）**：默认同步 `matlab-core`、`matlab-programming`、`matlab-software-development`、`matlab-data-import-and-analysis`、`model-based-design-core`、`simulink-simulation` 六大技能组（支持 `--skill-groups all` 全量同步）。
-
-### 4. 一键部署、镜像测速与离线支持
-- **跨平台自动探测**：自动发现 Windows（含 `C:\Program Files\MATLAB`、`D:\Program Files\MatLab R2024a` 等大小写混合路径）、macOS 与 Linux 上的最新 MATLAB 安装。
-- **原子下载与校验**：使用 `.partial` 暂存写入 + PE(`MZ`)/ZIP(`PK`) 魔数校验，避免损坏已安装二进制。
-- **镜像测速与离线包**：支持 `--probe-mirrors --mirror` 对内置 GitHub 镜像测速并按最快优先回退，也支持 `--local-dir` 离线部署。
+1. **官方 MATLAB MCP 工具（5 个）**：`detect_matlab_toolboxes`、`check_matlab_code`、`evaluate_matlab_code`、`run_matlab_file`、`run_matlab_test_file`。
+2. **Simulink 扩展工具（9 个）**：`model_overview`、`model_read`、`model_query_params`、`model_resolve_params`、`model_edit`、`model_read_diagnostics`、`model_check`、`model_scan`、`model_test`。
+3. **MathWorks 知识库与常驻规范**：
+   - [rules/AGENTS.md](./rules/AGENTS.md)：自动约束 Agent 先探测工具箱、传 `project_path`、导出 PNG 复核图窗/Simulink 模型、优先使用 Simulink 专用工具及遵循 MathWorks 编码规范。
+   - [skills/matlab-mcp-setup/SKILL.md](./skills/matlab-mcp-setup/SKILL.md)：内置安装与排错技能。
+   - 可按需同步的 `matlab-*` / `simulink-*` / `model-based-design-core` 技能组。
+4. **交互式 UI 设置面板（`agy-matlab-ui`）**：在 AGY 侧边栏或左侧全局栏直接查看环境状态、调整配置、对 GitHub 镜像测速排序、勾选同步技能组、执行一键安装/修复以及检查更新插件。
 
 ---
 
@@ -56,59 +38,113 @@
 
 1. **Node.js >= 20.0.0**（无需安装第三方 npm 包）。
 2. **MATLAB**（建议 R2021a 或更高版本；Simulink 扩展工具建议 R2023a+）。
-3. **Git**（可选；若系统无 Git，安装脚本会自动回退为 zipball 下载并用系统 `tar` 解压）。
+3. **Git**（推荐；用于插件一键更新与拉取 Toolkit；无 Git 时会自动回退为 zipball 下载）。
 
 ---
 
-## 多设备快速部署 / Quick Start
+## 快速部署 / Quick Start
 
 ### 1. 克隆到 AGY 插件目录
 
 - **Windows (PowerShell)**:
   ```powershell
   git clone https://github.com/DR34M3R-T/agy-matlab-mcp.git "$HOME\.gemini\config\plugins\agy-matlab-mcp"
-  cd "$HOME\.gemini\config\plugins\agy-matlab-mcp"
   ```
 - **macOS / Linux**:
   ```bash
   git clone https://github.com/DR34M3R-T/agy-matlab-mcp.git ~/.gemini/config/plugins/agy-matlab-mcp
-  cd ~/.gemini/config/plugins/agy-matlab-mcp
   ```
 
-> 若先克隆到了其他目录，也可执行 `node scripts/install-plugin.mjs` 将其安装到 `~/.gemini/config/plugins/agy-matlab-mcp`。
+> 克隆完成后，Antigravity 会自动发现该插件及其中的 `agy-matlab-ui` 设置面板，**无需手动修改路径**。
 
-### 2. 运行一键安装
+### 2. 初始化环境（UI 或 CLI 二选一）
+
+- **方式 A（图形界面，推荐）**：在 AGY 中打开 **「MATLAB MCP 设置」** 面板（见下文），按需勾选「允许 GitHub 镜像下载」并点击 **「一键安装 / 修复」**。
+- **方式 B（命令行）**：
+  ```bash
+  cd ~/.gemini/config/plugins/agy-matlab-mcp   # Windows 进入 $HOME\.gemini\config\plugins\agy-matlab-mcp
+  node scripts/setup.mjs --probe-mirrors --mirror
+  ```
+
+---
+
+## 设置方法 / Settings Guide
+
+本插件提供 **图形设置界面**、**命令行参数** 与 **配置文件** 三种配置方式，所有配置统一持久化在 `~/.agy-matlab-mcp/config.json`（可通过环境变量 `AGY_MATLAB_MCP_HOME` 修改根目录）。
+
+### 1. 使用图形设置界面（MCP App）
+
+克隆插件后，`mcp_config.json` 会自动启动 `agy-matlab-ui` 服务。你可以通过以下任意方式打开 **「MATLAB MCP 设置」** 面板：
+- 点击 AGY **右侧边栏的 `+` 菜单** → 选择 **「MATLAB MCP 设置」**；
+- 点击 AGY **左侧导航栏** 中的 **「MATLAB MCP 设置」** 入口（全局视图）；
+- 或直接在对话中让 Agent 调用 `open_matlab_settings` 工具。
+
+面板内可配置项与操作：
+- **环境状态总览**：实时显示当前探测到的 MATLAB 根目录、MCP Server 二进制版本、`.mltbx` 工具箱、两个 Agentic Toolkits 及已同步技能数量。
+- **MATLAB 根目录**：从自动探测列表中选择，或手动填写自定义路径（留空则自动选择最新版本）。
+- **会话模式 (`sessionMode`)**：
+  - `new`（默认）：插件独立启动并管理一个 MATLAB 会话；
+  - `auto`：优先连接已通过 `shareMATLABSession` 共享的桌面会话，不存在时自动新建；
+  - `existing`：强制连接已共享的 MATLAB 会话（会自动忽略根路径与显示模式参数）。
+- **显示模式 (`displayMode`)**：`desktop`（显示 MATLAB 桌面窗口）或 `nodesktop`（后台无界面运行）。
+- **下载与镜像**：开启「允许 GitHub 镜像下载」后，可点击 **「镜像测速并排序」** 自动测试内置镜像速度并按最快优先保存。
+- **知识库技能组**：按需勾选要注入到 `skills/` 的 MathWorks 技能组（支持 `默认 6 组` / `全选` / `清空`），点击 **「同步技能库」** 立即生效。
+- **一键安装 / 修复**：自动完成二进制下载、`.mltbx` 工具箱安装、Toolkit 拉取、Simulink 路径保存与技能同步。
+
+### 2. 使用命令行或手动编辑配置
+
+- 命令行初始化/覆盖配置：
+  ```bash
+  node scripts/setup.mjs --matlab-root "D:\Program Files\MatLab R2024a" --session-mode new --display-mode desktop --skill-groups all --mirror
+  ```
+- 或直接编辑 `~/.agy-matlab-mcp/config.json`（字段参考 [config.example.json](./config.example.json)）。若修改了 `skillGroups`，运行一次 `node scripts/sync-skills.mjs` 即可同步。
+
+---
+
+## 插件更新方法 / Updating the Plugin
+
+### 方法 A：在 UI 设置面板中一键更新（推荐）
+
+1. 打开 **「MATLAB MCP 设置」** 面板；
+2. 点击顶部 **「检查/更新插件」** 按钮（后台会执行 `git fetch` 检查 `origin` 是否有新提交，若有则自动执行 `git pull --ff-only`）；
+3. 更新完成后，如提示代码有变更，在 AGY 的 **MCP Servers** 设置中重启 `agy-matlab` 与 `agy-matlab-ui`（或重启 Antigravity / 开启新对话）即可生效。
+
+### 方法 B：通过命令行更新
+
+1. 进入插件安装目录拉取最新代码：
+   ```bash
+   cd ~/.gemini/config/plugins/agy-matlab-mcp   # Windows: $HOME\.gemini\config\plugins\agy-matlab-mcp
+   git pull --ff-only
+   ```
+2. （可选）如果你同时希望把本地缓存的 **MathWorks 官方 MATLAB MCP Server** 或 **Agentic Toolkits 知识库** 升级到上游最新版本，再运行一次：
+   ```bash
+   node scripts/setup.mjs --mirror   # 若直连 GitHub 畅通可省略 --mirror
+   ```
+3. 重启 MCP Server 或开启新的对话使新版本工具与技能生效。
+
+### 校验与排错命令
 
 ```bash
-# 直连 GitHub
-node scripts/setup.mjs
-
-# 若直连 GitHub 较慢或受限，开启镜像测速与回退：
-node scripts/setup.mjs --probe-mirrors --mirror
-```
-
-常用参数：
-- `--matlab-root "<path>"`：手动指定 MATLAB 安装根目录
-- `--skill-groups all` / `--skill-groups matlab-core,simulink-simulation` / `--skill-groups none`：自定义同步的 MathWorks 技能组
-- `--session-mode <new|auto|existing>`：会话模式（默认 `new`；`auto`/`existing` 可连接已执行 `shareMATLABSession` 的桌面会话）
-- `--display-mode <desktop|nodesktop>`：是否显示 MATLAB 桌面（默认 `desktop`）
-- `--local-dir "<path>"`：离线本地资产目录（不走公网）
-- `--skip-matlab`：跳过 `matlab -batch` 工具箱安装与路径保存
-
-### 3. 验证与生效
-
-```bash
-# 环境健康检查
+# 健康检查（检测 MATLAB、二进制、工具箱、Toolkit、MCP 配置与 UI 产物）
 node scripts/selftest.mjs
 
-# 查看 MCP 启动参数（不启动 MATLAB）
+# 预览 MCP 启动参数（不启动 MATLAB）
 node scripts/launcher.mjs --print-config
 
 # 运行单元测试
 node --test test/*.test.mjs
 ```
 
-完成后，在 Antigravity 中开启新对话即可使用 `agy-matlab` MCP 工具与 MathWorks 技能库。
+---
+
+## 开发者：修改与重新构建设置 UI
+
+普通用户无需执行此步骤。如果你修改了 `ui/src/app.mjs` 或 `ui/src/styles.css`，请重新打包单文件 HTML 后再提交：
+
+```bash
+npm install
+npm run build:ui
+```
 
 ---
 
@@ -117,25 +153,17 @@ node --test test/*.test.mjs
 ```text
 agy-matlab-mcp/
 ├── plugin.json                    # AGY 插件清单
-├── package.json                   # 包元信息与快捷脚本（零外部依赖）
+├── mcp_config.json                # 开箱即用的 MCP 配置（通过 ${PLUGIN_ROOT} 定位脚本）
+├── package.json                   # 包元信息与开发构建脚本
 ├── config.example.json            # 用户配置模板（持久化于 ~/.agy-matlab-mcp/config.json）
-├── mcp_config.example.json        # MCP 配置模板（setup.mjs 会生成本机 mcp_config.json）
 ├── docs/tools.md                  # MATLAB & Simulink 14 个 MCP 工具参考
 ├── rules/AGENTS.md                # 常驻 Agent 规范
 ├── skills/matlab-mcp-setup/       # 内置安装与排错技能（其余同步技能在 .gitignore 中排除）
-├── scripts/                       # 跨平台下载、探测、安装、同步与 MCP 启动器
+├── ui/
+│   ├── settings.html              # 预构建的单文件 MCP App UI（提交到仓库，免编译使用）
+│   └── src/                       # UI 源码（app.mjs / styles.css）
+├── scripts/                       # 下载、探测、安装、同步、MCP 启动器与 UI 设置服务端
 └── test/                          # 基于 node:test 的单元测试
-```
-
----
-
-## 配置文件 / Configuration
-
-用户配置保存在 `~/.agy-matlab-mcp/config.json`（可通过环境变量 `AGY_MATLAB_MCP_HOME` 自定义路径），完整字段参考 [config.example.json](./config.example.json)。
-
-修改 `skillGroups` 后只需重新运行：
-```bash
-node scripts/sync-skills.mjs
 ```
 
 ---

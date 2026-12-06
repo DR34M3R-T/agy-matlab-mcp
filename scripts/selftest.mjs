@@ -23,15 +23,19 @@ async function main() {
   const state = await inspectState(configuredRoot)
   const mcpConfigPath = join(pluginRoot, 'mcp_config.json')
   let mcpConfigValid = false
+  let uiMcpValid = false
   if (existsSync(mcpConfigPath)) {
     try {
       const parsed = JSON.parse(readFileSync(mcpConfigPath, 'utf8'))
       mcpConfigValid = Boolean(parsed?.mcpServers?.['agy-matlab']?.command)
+      uiMcpValid = Boolean(parsed?.mcpServers?.['agy-matlab-ui']?.command)
     } catch {
       mcpConfigValid = false
+      uiMcpValid = false
     }
   }
 
+  const uiHtmlPath = join(pluginRoot, 'ui', 'settings.html')
   const skillsDir = join(pluginRoot, 'skills')
   const skillCount = existsSync(skillsDir)
     ? readdirSync(skillsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).length
@@ -42,7 +46,8 @@ async function main() {
     platform: `${process.platform}/${process.arch}`,
     pluginRoot,
     configFile: { path: cfgPath, present: existsSync(cfgPath) },
-    mcpConfig: { path: mcpConfigPath, present: existsSync(mcpConfigPath), valid: mcpConfigValid },
+    mcpConfig: { path: mcpConfigPath, present: existsSync(mcpConfigPath), valid: mcpConfigValid, uiValid: uiMcpValid },
+    uiBundle: { path: uiHtmlPath, present: existsSync(uiHtmlPath) },
     skillsCount: skillCount,
     ...state,
   }
@@ -57,7 +62,8 @@ async function main() {
   console.log(`Plugin Root  : ${report.pluginRoot}`)
   console.log(`Cache Home   : ${report.home}`)
   console.log(`Config File  : ${report.configFile.present ? 'OK' : 'not created yet'} (${report.configFile.path})`)
-  console.log(`MCP Config   : ${report.mcpConfig.valid ? 'OK' : 'missing/not generated'} (${report.mcpConfig.path})`)
+  console.log(`MCP Config   : ${report.mcpConfig.valid && report.mcpConfig.uiValid ? 'OK (agy-matlab + agy-matlab-ui)' : 'missing/incomplete'} (${report.mcpConfig.path})`)
+  console.log(`Settings UI  : ${report.uiBundle.present ? 'OK' : 'MISSING'} (${report.uiBundle.path})`)
   console.log(`MATLAB Root  : ${report.matlab.root ?? 'not detected'}`)
   if (report.matlab.candidates.length > 0) {
     console.log(`Candidates   : ${report.matlab.candidates.join(', ')}`)

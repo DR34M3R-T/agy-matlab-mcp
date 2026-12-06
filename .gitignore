@@ -1,6 +1,3 @@
-# Generated per-machine MCP config (created by scripts/setup.mjs)
-mcp_config.json
-
 # Tracked list of synced toolkit skills (created by scripts/sync-skills.mjs)
 .synced-skills.json
 
